@@ -1,0 +1,31 @@
+{
+  "model_type": "MobileNetV2_transfer_learning",
+  "input_size": [
+    224,
+    224
+  ],
+  "num_classes": 6,
+  "class_names": {
+    "0": "Calculus",
+    "1": "Caries",
+    "2": "Gingivitis",
+    "3": "Hypodontia",
+    "4": "Tooth Discoloration",
+    "5": "Ulcers"
+  },
+  "urgent_classes": [
+    "Ulcers",
+    "Caries"
+  ],
+  "moderate_classes": [
+    "Calculus",
+    "Gingivitis"
+  ],
+  "routine_classes": [
+    "Hypodontia",
+    "Tooth Discoloration"
+  ],
+  "final_val_accuracy": 0.30000001192092896,
+  "training_samples": 480,
+  "val_samples": 120
+}

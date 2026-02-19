@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Flask
+instance/
+uploads/
+ml_data/
+
+# ML Models (large binary files – commit separately or use Git LFS)
+backend/ml_models/dental_classifier/variables/
+backend/ml_models/dental_classifier/*.index
+backend/ml_models/dental_classifier/*.data-*
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.cache/
+
+# Vite
+*.local
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/settings.json
+.idea/
+*.suo
+*.user
+
+# Logs
+*.log
+npm-debug.log*
+
+# Migrations (optional – include if you want to track schema)
+# backend/migrations/
