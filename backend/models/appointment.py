@@ -6,9 +6,9 @@ class Appointment(db.Model):
     __tablename__ = 'appointments'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    appointment_date = db.Column(db.Date, nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    appointment_date = db.Column(db.Date, nullable=False, index=True)
     appointment_time = db.Column(db.Time, nullable=False)
     duration_minutes = db.Column(db.Integer, default=30)
     appointment_type = db.Column(db.String(50))
@@ -48,8 +48,8 @@ class Prescription(db.Model):
     __tablename__ = 'prescriptions'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id'))
     diagnosis = db.Column(db.Text, nullable=False)
     notes = db.Column(db.Text)
@@ -62,7 +62,10 @@ class Prescription(db.Model):
     # Explicit foreign_keys required because two FKs point to users
     patient = db.relationship('User', foreign_keys=[patient_id])
     doctor = db.relationship('User', foreign_keys=[doctor_id])
-    medications = db.relationship('PrescriptionMedication', backref='prescription', lazy=True, cascade='all, delete-orphan')
+    medications = db.relationship(
+        'PrescriptionMedication', backref='prescription',
+        lazy=True, cascade='all, delete-orphan'
+    )
 
     def to_dict(self):
         return {

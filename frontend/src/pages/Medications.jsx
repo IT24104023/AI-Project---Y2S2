@@ -1,4 +1,5 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { medicationsAPI, prescriptionsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -16,7 +17,6 @@ const STATUS_COLORS = {
 export default function Medications() {
     const { user } = useAuth();
     const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -52,7 +52,7 @@ export default function Medications() {
                 }))
             });
             setShowForm(true);
-        } catch (err) {
+        } catch {
             toast.error('Could not load prescription details');
         }
     };
@@ -62,7 +62,7 @@ export default function Medications() {
         try {
             const res = await medicationsAPI.getOrders();
             setOrders(res.data);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load orders');
         } finally {
             setLoading(false);
@@ -74,7 +74,7 @@ export default function Medications() {
             await medicationsAPI.updateOrder(orderId, { status: newStatus });
             setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
             toast.success(`Order updated to ${newStatus}`);
-        } catch (err) {
+        } catch {
             toast.error('Failed to update order');
         }
     };
@@ -84,7 +84,7 @@ export default function Medications() {
             await medicationsAPI.updateOrder(orderId, { payment_status: newStatus });
             setOrders(orders.map(o => o.id === orderId ? { ...o, payment_status: newStatus } : o));
             toast.success(`Payment status: ${newStatus}`);
-        } catch (err) {
+        } catch {
             toast.error('Failed to update payment');
         }
     };

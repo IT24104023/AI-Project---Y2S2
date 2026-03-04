@@ -6,7 +6,7 @@ class MedicalRecord(db.Model):
     __tablename__ = 'medical_records'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     record_type = db.Column(db.String(50))
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
@@ -40,7 +40,7 @@ class MedicationOrder(db.Model):
     __tablename__ = 'medication_orders'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     prescription_id = db.Column(db.Integer, db.ForeignKey('prescriptions.id'))
     total_amount = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(20), default='pending')
@@ -94,7 +94,7 @@ class Feedback(db.Model):
     __tablename__ = 'feedback'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     doctor_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id'))
     rating = db.Column(db.Integer, nullable=False)
@@ -154,7 +154,7 @@ class DiagnosticResult(db.Model):
     __tablename__ = 'diagnostic_results'
 
     id = db.Column(db.Integer, primary_key=True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     image_path = db.Column(db.String(255), nullable=False)
     image_type = db.Column(db.String(20))
     caries_detected = db.Column(db.Boolean)
@@ -210,7 +210,9 @@ class DiagnosticResult(db.Model):
                 'locations': json.loads(self.calculus_locations) if self.calculus_locations else [],
             },
             'overall_severity': self.overall_severity,
-            'treatment_recommendations': json.loads(self.treatment_recommendations) if self.treatment_recommendations else [],
+            'treatment_recommendations': (
+                json.loads(self.treatment_recommendations) if self.treatment_recommendations else []
+            ),
             'inference_time_ms': self.inference_time_ms,
             'heatmap_path': self.heatmap_path,
             'report_path': self.report_path,

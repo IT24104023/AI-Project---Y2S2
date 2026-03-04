@@ -119,7 +119,7 @@ def create_payment_intent():
             metadata={'order_id': data.get('order_id')},
         )
         return jsonify({'client_secret': intent.client_secret})
-    except Exception as e:
+    except Exception:
         # Return mock for development
         return jsonify({
             'client_secret': 'mock_client_secret_for_development',

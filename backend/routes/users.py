@@ -121,8 +121,11 @@ def upload_profile_image(user_id):
     filepath = os.path.join(upload_dir, filename)
     file.save(filepath)
 
+    # 📁 Store locally — served via /uploads/profiles/<filename>
+    image_storage_path = f"/uploads/profiles/{filename}"
+
     user = User.query.get_or_404(user_id)
-    user.profile_image = f"/uploads/profiles/{filename}"
+    user.profile_image = image_storage_path
     db.session.commit()
 
     return jsonify({'message': 'Profile image uploaded', 'image_url': user.profile_image})

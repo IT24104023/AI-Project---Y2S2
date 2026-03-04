@@ -33,15 +33,16 @@ export default function Appointments() {
         }).catch(console.error).finally(() => setLoading(false));
     }, []);
 
-    const loadSlots = async () => {
-        if (!form.doctor_id || !form.appointment_date) return;
+    const loadSlotsFor = async (doctorId, date) => {
+        if (!doctorId || !date) {
+            setSlots([]);
+            return;
+        }
         try {
-            const res = await appointmentsAPI.getAvailableSlots(form.doctor_id, form.appointment_date);
+            const res = await appointmentsAPI.getAvailableSlots(doctorId, date);
             setSlots(res.data);
         } catch { setSlots([]); }
     };
-
-    useEffect(() => { loadSlots(); }, [form.doctor_id, form.appointment_date]);
 
     const handleBook = async (e) => {
         e.preventDefault();
@@ -50,6 +51,7 @@ export default function Appointments() {
             setAppointments(prev => [res.data.appointment, ...prev]);
             toast.success('Appointment booked!');
             setShowForm(false);
+            setSlots([]);
             setForm({ doctor_id: '', appointment_date: '', appointment_time: '', appointment_type: 'consultation', reason: '' });
         } catch (err) {
             toast.error(err.response?.data?.error || 'Booking failed');
@@ -62,7 +64,7 @@ export default function Appointments() {
             await appointmentsAPI.cancel(id);
             setAppointments(prev => prev.map(a => a.id === id ? { ...a, status: 'cancelled' } : a));
             toast.success('Appointment cancelled');
-        } catch (err) {
+        } catch {
             toast.error('Failed to cancel');
         }
     };
@@ -86,7 +88,11 @@ export default function Appointments() {
                         <div>
                             <label className="input-label">Doctor</label>
                             <select id="appt-doctor" className="input-field" value={form.doctor_id}
-                                onChange={e => setForm({ ...form, doctor_id: e.target.value })} required>
+                                onChange={e => {
+                                    const dId = e.target.value;
+                                    setForm(f => ({ ...f, doctor_id: dId }));
+                                    loadSlotsFor(dId, form.appointment_date);
+                                }} required>
                                 <option value="">Select a doctor</option>
                                 {doctors.map(d => (
                                     <option key={d.id} value={d.id}>
@@ -100,7 +106,11 @@ export default function Appointments() {
                             <input id="appt-date" type="date" className="input-field"
                                 min={new Date().toISOString().split('T')[0]}
                                 value={form.appointment_date}
-                                onChange={e => setForm({ ...form, appointment_date: e.target.value })} required />
+                                onChange={e => {
+                                    const d = e.target.value;
+                                    setForm(f => ({ ...f, appointment_date: d }));
+                                    loadSlotsFor(form.doctor_id, d);
+                                }} required />
                         </div>
                         <div>
                             <label className="input-label">Time Slot</label>
@@ -112,10 +122,10 @@ export default function Appointments() {
                                         disabled={!slot.available}
                                         onClick={() => setForm({ ...form, appointment_time: slot.time })}
                                         className={`py-2 text-xs rounded-lg border transition-all ${form.appointment_time === slot.time
-                                                ? 'bg-primary-600/40 border-primary-500/60 text-primary-300'
-                                                : slot.available
-                                                    ? 'bg-white/5 border-white/20 text-slate-300 hover:bg-white/10'
-                                                    : 'bg-white/5 border-white/10 text-slate-600 cursor-not-allowed line-through'
+                                            ? 'bg-primary-600/40 border-primary-500/60 text-primary-300'
+                                            : slot.available
+                                                ? 'bg-white/5 border-white/20 text-slate-300 hover:bg-white/10'
+                                                : 'bg-white/5 border-white/10 text-slate-600 cursor-not-allowed line-through'
                                             }`}
                                     >
                                         {slot.time}

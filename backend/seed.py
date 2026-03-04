@@ -1,6 +1,6 @@
 """
 Seed script - creates demo users for development/testing.
-Run with: .\venv\Scripts\python seed.py
+Run with: python seed.py
 """
 from app import app
 from extensions import db

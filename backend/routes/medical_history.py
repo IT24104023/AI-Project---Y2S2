@@ -109,11 +109,14 @@ def upload_record_file():
     filepath = os.path.join(upload_dir, filename)
     file.save(filepath)
 
+    # 📁 Store locally — served via /uploads/medical_records/<filename>
+    image_storage_path = f"/uploads/medical_records/{filename}"
+
     record = MedicalRecord(
         patient_id=int(patient_id),
         record_type=record_type,
         title=title,
-        file_path=f"/uploads/medical_records/{filename}",
+        file_path=image_storage_path,
         file_type=ext,
         created_by=user_id,
     )

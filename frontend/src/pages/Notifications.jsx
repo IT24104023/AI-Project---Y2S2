@@ -16,7 +16,7 @@ export default function Notifications() {
         try {
             const res = await notificationsAPI.getAll(unreadOnly);
             setNotifications(res.data.notifications);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load notifications');
         } finally {
             setLoading(false);
@@ -27,7 +27,7 @@ export default function Notifications() {
         try {
             await notificationsAPI.markRead(id);
             setNotifications(notifications.map(n => n.id === id ? { ...n, is_read: true } : n));
-        } catch (err) {
+        } catch {
             toast.error('Failed to update notification');
         }
     };
@@ -37,7 +37,7 @@ export default function Notifications() {
             await notificationsAPI.markAllRead();
             setNotifications(notifications.map(n => ({ ...n, is_read: true })));
             toast.success('All marked as read');
-        } catch (err) {
+        } catch {
             toast.error('Failed to update notifications');
         }
     };
@@ -47,7 +47,7 @@ export default function Notifications() {
             await notificationsAPI.delete(id);
             setNotifications(notifications.filter(n => n.id !== id));
             toast.success('Notification deleted');
-        } catch (err) {
+        } catch {
             toast.error('Failed to delete notification');
         }
     };

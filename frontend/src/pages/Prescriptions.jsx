@@ -10,7 +10,7 @@ export default function Prescriptions() {
     const [patients, setPatients] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [selected, setSelected] = useState(null);
+
     const [form, setForm] = useState({
         patient_id: '', diagnosis: '', notes: '', status: 'draft',
         medications: [{ medication_name: '', dosage: '', frequency: '', duration: '', quantity: '' }],

@@ -91,7 +91,7 @@ class DoctorProfile(db.Model):
     sub_specializations = db.Column(db.Text)      # JSON list
     qualifications = db.Column(db.Text)           # JSON list e.g. ["BDS","MDS"]
     certifications = db.Column(db.Text)           # JSON list
-    professional_memberships = db.Column(db.Text) # JSON list
+    professional_memberships = db.Column(db.Text)  # JSON list
 
     # Practice
     clinic_name = db.Column(db.String(200))
@@ -126,7 +126,9 @@ class DoctorProfile(db.Model):
             'sub_specializations': json.loads(self.sub_specializations) if self.sub_specializations else [],
             'qualifications': json.loads(self.qualifications) if self.qualifications else [],
             'certifications': json.loads(self.certifications) if self.certifications else [],
-            'professional_memberships': json.loads(self.professional_memberships) if self.professional_memberships else [],
+            'professional_memberships': (
+                json.loads(self.professional_memberships) if self.professional_memberships else []
+            ),
             'clinic_name': self.clinic_name,
             'clinic_address': self.clinic_address,
             'clinic_phone': self.clinic_phone,

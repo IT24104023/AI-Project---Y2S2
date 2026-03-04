@@ -1,70 +1,64 @@
-# Deployment Guide
+# Persistent Cloud Deployment Guide (100% Free)
 
-This guide will help you deploy your full-stack Dental Diagnostics application. We will deploy the **Backend** to **Render** and the **Frontend** to **Vercel**.
+This guide will help you deploy your full-stack Dental Diagnostics application using **Firebase** (Google) for hosting and storage, and **Neon DB** for a professional SQL database.
 
 ## Prerequisites
 - A GitHub account.
-- Push your `d:\AI Project - Y2S2` code to a new GitHub repository.
-- Accounts on [Render.com](https://render.com) and [Vercel.com](https://vercel.com).
+- A [Firebase](https://console.firebase.google.com/) account (Google).
+- A [Neon](https://neon.tech/) account (for the SQL database).
+- A [Render](https://render.com/) account (for the Flask backend).
 
 ---
 
-## Part 1: Deploy Backend (Render)
+## Part 1: Database (Neon DB) - Persistent Data
+Since this system uses SQL for complex relationships (appointments, records), we use Neon's serverless PostgreSQL (free tier).
 
-1.  **Go to Render Dashboard** -> New + -> **Web Service**.
-2.  **Connect your GitHub repo**.
-3.  **Configure the Service**:
-    *   **Name**: `dental-api` (or similar)
-    *   **Root Directory**: `backend` (Important! This tells Render to look in the backend folder).
-    *   **Runtime**: Python 3
-    *   **Build Command**: `pip install -r requirements.txt`
-    *   **Start Command**: `gunicorn app:app`
-    *   **Free Instance Type**: Select Free.
-4.  **Environment Variables** (Scroll down to "Environment Variables"):
-    *   `PYTHON_VERSION`: `3.9.0` (or similar)
-    *   `SECRET_KEY`: (Generate a random string)
-    *   `JWT_SECRET_KEY`: (Generate a random string)
-    *   `FLASK_ENV`: `production`
-
-5.  **Database (PostgreSQL)**:
-    *   In a new tab, go to Render Dashboard -> New + -> **PostgreSQL**.
-    *   Name it `dental-db`.
-    *   Create it (Free Tier).
-    *   Copy the **Internal Database URL** (looks like `postgres://...`).
-    *   Go back to your Web Service -> Environment Variables.
-    *   Add `DATABASE_URL` and paste the Internal Database URL.
-
-6.  **Deploy**: Click "Create Web Service".
-    *   Wait for deployment to finish.
-    *   **Copy your Backend URL** (e.g., `https://dental-api.onrender.com`).
+1.  Create a project on [Neon.tech](https://neon.tech/).
+2.  Copy your **Connection String**.
+3.  Add it as `DATABASE_URL` in Render later.
 
 ---
 
-## Part 2: Deploy Frontend (Vercel)
+## Part 2: Assets & Files (Firebase Storage)
+Render's free tier deletes files on restart. We use Firebase to keep them permanent.
 
-1.  **Go to Vercel Dashboard** -> **Add New...** -> **Project**.
-2.  **Import your GitHub repo**.
-3.  **Configure Project**:
-    *   **Root Directory**: Click "Edit" and select `frontend`.
-    *   **Framework Preset**: Vite (should contain default settings).
-    *   **Build Command**: `npm run build` (default).
-    *   **Output Directory**: `dist` (default).
+1.  Go to Firebase Console -> **Project Settings** -> **Service accounts**.
+2.  Click **Generate new private key** (JSON).
+3.  Go to **Storage** tab and click **Get Started**. Note your Bucket name (e.g. `your-app.appspot.com`).
+
+---
+
+## Part 3: Deploy Backend (Render)
+
+1.  **New Web Service** -> Connect GitHub repo.
+2.  **Root Directory**: `backend`.
+3.  **Runtime**: Python 3.
 4.  **Environment Variables**:
-    *   `VITE_API_URL`: `https://dental-api.onrender.com/api` (Use the URL you copied from Render).
-    *   `VITE_BACKEND_URL`: `https://dental-api.onrender.com` (Same URL, no `/api`).
-5.  **Deploy**: Click "Deploy".
+    *   `DATABASE_URL`: (Your Neon Connection String)
+    *   `FIREBASE_SERVICE_ACCOUNT_JSON`: (Copy the JSON contents here or use a file path)
+    *   `FIREBASE_STORAGE_BUCKET`: (Your bucket name)
+    *   `SECRET_KEY`: (Random string)
+    *   `JWT_SECRET_KEY`: (Random string)
+5.  **Start Command**: `gunicorn app:app`
 
 ---
 
-## Part 3: Final Checks
+## Part 4: Deploy Frontend (Firebase Hosting)
 
-1.  Open your Vercel URL.
-2.  Try logging in or registering.
-3.  Check if images load (they will be served from the backend).
-    *   *Note*: On Render's free tier, uploaded files are **ephemeral** (they disappear after restart). For production, you should configure AWS S3.
-    *   The `app.py` has AWS configuration spots. If you have S3, set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_BUCKET_NAME` in Render's environment variables.
+1.  Build your frontend: `cd frontend; npm run build`.
+2.  Install Firebase CLI: `npm install -g firebase-tools`.
+3.  `firebase login` then `firebase init hosting`.
+    *   What do you want to use as your public directory? `dist`
+    *   Configure as a single-page app? `Yes`
+4.  Deploy: `firebase deploy --only hosting`.
 
-## Troubleshooting
--   **CORS Error**: If the frontend can't talk to the backend, ensure the Backend URL in Vercel is correct (ensure https).
--   **Database Error**: Check the `DATABASE_URL` in Render.
+---
+
+## Part 5: Component-Specific Databases
+This system uses a **Hybrid Architecture**:
+- **SQL (Neon)**: Component data (Appointments, Auth, Prescriptions).
+- **NoSQL (Storage)**: Component assets (X-Rays, Profiles).
+- **Hosting (Firebase)**: Component delivery.
+
+Everything is completely free and won't reset on restarts!
 

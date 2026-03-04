@@ -27,13 +27,10 @@ Output:
   ../ml_models/dental_classifier/training_history.json
 """
 
-import os
 import sys
 import json
 import shutil
-import zipfile
-import urllib.request
-import numpy as np
+
 from pathlib import Path
 
 # ─── Paths ────────────────────────────────────────────────────────────────────
@@ -119,7 +116,7 @@ def _generate_synthetic_dataset():
         'Calculus':           [(200, 180, 140), (180, 160, 120)],  # yellowish
         'Caries':             [(80,  40,  30),  (100, 50,  40)],   # dark brown
         'Gingivitis':         [(220, 80,  80),  (200, 60,  60)],   # red/inflamed
-        'Tooth Discoloration':[(210, 190, 100), (190, 170, 80)],   # stained
+        'Tooth Discoloration': [(210, 190, 100), (190, 170, 80)],   # stained
         'Ulcers':             [(180, 50,  50),  (160, 40,  40)],   # deep red
         'Hypodontia':         [(240, 230, 220), (220, 210, 200)],  # white/clean
     }

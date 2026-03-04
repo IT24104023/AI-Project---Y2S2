@@ -93,7 +93,7 @@ export default function Profile() {
                 res = await profilesAPI.getPatientProfile(user.id);
             }
             setExtendedProfile(res.data || {});
-        } catch (err) {
+        } catch {
             console.error('Failed to load extended profile');
         } finally {
             setExtendedLoading(false);
@@ -124,7 +124,7 @@ export default function Profile() {
                 await profilesAPI.updatePatientProfile(user.id, extendedProfile);
             }
             toast.success('Medical profile saved');
-        } catch (err) {
+        } catch {
             toast.error('Failed to save extended profile');
         } finally {
             setLoading(false);
@@ -141,7 +141,7 @@ export default function Profile() {
             const res = await usersAPI.uploadProfileImage(user.id, formData);
             updateUser({ ...user, profile_image: res.data.image_url });
             toast.success('Photo updated!');
-        } catch (err) {
+        } catch {
             toast.error('Upload failed');
         } finally {
             setUploadingImg(false);

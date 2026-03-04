@@ -27,7 +27,7 @@ export default function Suppliers() {
             ]);
             setSuppliers(supRes.data);
             setInsights(insRes.data);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load supplier data');
         } finally {
             setLoading(false);
@@ -40,7 +40,7 @@ export default function Suppliers() {
             setSelectedSupplier(res.data);
             setCart([]);
             setOrderModal(true);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load supplier details');
         }
     };
@@ -76,7 +76,7 @@ export default function Suppliers() {
             setOrderModal(false);
             setCart([]);
             loadData();
-        } catch (err) {
+        } catch {
             toast.error('Failed to place order');
         }
     };

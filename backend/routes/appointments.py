@@ -15,9 +15,11 @@ def get_appointments():
     user = User.query.get(user_id)
 
     if user.role == 'patient':
-        appointments = Appointment.query.filter_by(patient_id=user_id).order_by(Appointment.appointment_date.desc()).all()
+        appointments = Appointment.query.filter_by(patient_id=user_id) \
+            .order_by(Appointment.appointment_date.desc()).all()
     elif user.role == 'doctor':
-        appointments = Appointment.query.filter_by(doctor_id=user_id).order_by(Appointment.appointment_date.desc()).all()
+        appointments = Appointment.query.filter_by(doctor_id=user_id) \
+            .order_by(Appointment.appointment_date.desc()).all()
     else:
         appointments = Appointment.query.order_by(Appointment.appointment_date.desc()).all()
 

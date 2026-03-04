@@ -14,7 +14,6 @@ Classes:
   5: Hypodontia        → structural / malocclusion indicator
 """
 
-import os
 import time
 import json
 import numpy as np
@@ -142,7 +141,9 @@ def _map_to_caries(all_probs: dict) -> dict:
             {'tooth': 'upper_left_molar', 'x': 0.3, 'y': 0.4, 'confidence': round(confidence * 0.9, 3)},
         ]
         if confidence > 0.6:
-            locations.append({'tooth': 'lower_right_premolar', 'x': 0.7, 'y': 0.6, 'confidence': round(confidence * 0.7, 3)})
+            locations.append({
+                'tooth': 'lower_right_premolar', 'x': 0.7, 'y': 0.6, 'confidence': round(confidence * 0.7, 3)
+            })
     return {'detected': detected, 'confidence': round(confidence, 4), 'severity': severity, 'locations': locations}
 
 
@@ -248,7 +249,10 @@ def _classify_urgency(caries: dict, wounds: dict, calculus: dict, top_class: str
 
     if is_urgent:
         level = 'urgent'
-        message = 'URGENT: Immediate dental attention required. Please visit a dental clinic or hospital as soon as possible.'
+        message = (
+            'URGENT: Immediate dental attention required. '
+            'Please visit a dental clinic or hospital as soon as possible.'
+        )
         color = 'red'
     elif is_moderate:
         level = 'moderate'
@@ -279,9 +283,18 @@ def _generate_recommendations(caries: dict, malocclusion: dict, wounds: dict, ca
             'priority': priority_map[severity],
             'condition': 'Dental Caries',
             'recommendation': {
-                'severe': 'Immediate dental consultation required. Root canal treatment or extraction may be necessary. Risk of spreading infection.',
-                'moderate': 'Schedule dental filling procedure. Avoid sugary foods and drinks. Use fluoride toothpaste.',
-                'mild': 'Early-stage cavity detected. Fluoride treatment and improved oral hygiene recommended.',
+                'severe': (
+                    'Immediate dental consultation required. Root canal treatment or extraction '
+                    'may be necessary. Risk of spreading infection.'
+                ),
+                'moderate': (
+                    'Schedule dental filling procedure. Avoid sugary foods and drinks. '
+                    'Use fluoride toothpaste.'
+                ),
+                'mild': (
+                    'Early-stage cavity detected. Fluoride treatment and '
+                    'improved oral hygiene recommended.'
+                ),
             }[severity],
             'timeframe': timeframe_map[severity],
         })
@@ -290,7 +303,10 @@ def _generate_recommendations(caries: dict, malocclusion: dict, wounds: dict, ca
         recs.append({
             'priority': 'medium',
             'condition': 'Malocclusion',
-            'recommendation': f"{malocclusion['class']} detected. Orthodontic evaluation recommended. Braces or clear aligners may be beneficial.",
+            'recommendation': (
+                f"{malocclusion['class']} detected. Orthodontic evaluation recommended. "
+                "Braces or clear aligners may be beneficial."
+            ),
             'timeframe': 'Within 1 month',
         })
 
@@ -298,7 +314,10 @@ def _generate_recommendations(caries: dict, malocclusion: dict, wounds: dict, ca
         recs.append({
             'priority': 'high' if wounds['count'] >= 2 else 'medium',
             'condition': 'Oral Wounds/Lesions',
-            'recommendation': f"{wounds['count']} lesion(s) detected. Oral examination needed to rule out serious conditions. Maintain oral hygiene and avoid irritants.",
+            'recommendation': (
+                f"{wounds['count']} lesion(s) detected. Oral examination needed to rule out serious conditions. "
+                "Maintain oral hygiene and avoid irritants."
+            ),
             'timeframe': 'Within 3 days' if wounds['count'] >= 2 else 'Within 1 week',
         })
 
@@ -307,7 +326,10 @@ def _generate_recommendations(caries: dict, malocclusion: dict, wounds: dict, ca
         recs.append({
             'priority': 'medium' if density == 'high' else 'low',
             'condition': 'Calculus (Tartar)',
-            'recommendation': f"{density.capitalize()} tartar buildup detected. Professional dental cleaning (scaling) recommended.",
+            'recommendation': (
+                f"{density.capitalize()} tartar buildup detected. "
+                "Professional dental cleaning (scaling) recommended."
+            ),
             'timeframe': 'Within 2 weeks' if density == 'high' else 'Within 1 month',
         })
 
@@ -323,7 +345,10 @@ def _generate_recommendations(caries: dict, malocclusion: dict, wounds: dict, ca
         recs.append({
             'priority': 'low',
             'condition': 'General Oral Health',
-            'recommendation': 'No significant issues detected. Continue regular dental checkups every 6 months and maintain good oral hygiene.',
+            'recommendation': (
+                'No significant issues detected. Continue regular dental checkups '
+                'every 6 months and maintain good oral hygiene.'
+            ),
             'timeframe': 'Routine',
         })
 

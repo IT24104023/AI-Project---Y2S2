@@ -35,7 +35,7 @@ export default function Patients() {
         try {
             const res = await usersAPI.getPatients();
             setPatients(res.data);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load patients list');
         } finally {
             setLoading(false);
@@ -54,7 +54,7 @@ export default function Patients() {
             setHistory(hRes.data);
             setDiagnostics(dRes.data);
             setProfile(pRes.data);
-        } catch (err) {
+        } catch {
             toast.error('Could not load patient details');
         } finally {
             setLoadingDetails(false);

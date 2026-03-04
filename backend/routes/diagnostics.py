@@ -28,12 +28,15 @@ def analyze_image():
     if ext not in allowed:
         return jsonify({'error': f'Invalid file type. Allowed: {", ".join(allowed)}'}), 400
 
-    # Save uploaded image
+    # Save uploaded image locally in uploads/diagnostics/
     upload_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'diagnostics')
     os.makedirs(upload_dir, exist_ok=True)
     filename = f"diag_{user_id}_{int(__import__('time').time())}.{ext}"
     filepath = os.path.join(upload_dir, filename)
     file.save(filepath)
+
+    # 📁 Store path locally — served via /uploads/diagnostics/<filename>
+    image_storage_path = f"/uploads/diagnostics/{filename}"
 
     image_type = request.form.get('image_type', 'photo')
     # Optional: user-provided location for hospital lookup
@@ -53,7 +56,7 @@ def analyze_image():
         # Save to database
         diagnostic = DiagnosticResult(
             patient_id=user_id,
-            image_path=f"/uploads/diagnostics/{filename}",
+            image_path=image_storage_path,
             image_type=image_type,
             caries_detected=results['caries']['detected'],
             caries_confidence=results['caries']['confidence'],
@@ -217,20 +220,22 @@ def get_diagnostic_stats():
             'pharmacy': User.query.filter_by(role='pharmacy').count(),
             'admins': User.query.filter_by(role='admin').count(),
         }
-        
+
         # Revenue Overview (Medication Orders + Appointments)
         from models.models import MedicationOrder
         from models.appointment import Appointment
-        
-        med_revenue = db.session.query(func.sum(MedicationOrder.total_amount)).filter_by(payment_status='paid').scalar() or 0
+
+        med_revenue = db.session.query(
+            func.sum(MedicationOrder.total_amount)
+        ).filter_by(payment_status='paid').scalar() or 0
         appt_revenue = db.session.query(func.sum(Appointment.fee)).filter_by(payment_status='paid').scalar() or 0
-        
+
         res['revenue_stats'] = {
             'medication_orders': round(med_revenue, 2),
             'appointments': round(appt_revenue, 2),
             'total_revenue': round(med_revenue + appt_revenue, 2)
         }
-        
+
         # System Health (Active items)
         from models.extended_models import Supplier, Notification
         res['system_health'] = {

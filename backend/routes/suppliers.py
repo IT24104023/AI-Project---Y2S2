@@ -176,7 +176,11 @@ def create_supplier_order():
         supplier_id=data['supplier_id'],
         ordered_by=user_id,
         total_amount=total,
-        expected_delivery=datetime.strptime(data['expected_delivery'], '%Y-%m-%d').date() if data.get('expected_delivery') else None,
+        expected_delivery=(
+            datetime.strptime(data['expected_delivery'], '%Y-%m-%d').date()
+            if data.get('expected_delivery')
+            else None
+        ),
         invoice_number=data.get('invoice_number'),
         notes=data.get('notes'),
     )
@@ -237,22 +241,24 @@ def get_procurement_insights():
     demand = db.session.query(
         PrescriptionMedication.medication_name,
         func.count(PrescriptionMedication.id).label('total_prescribed')
-    ).group_by(PrescriptionMedication.medication_name).order_by(func.count(PrescriptionMedication.id).desc()).limit(10).all()
+    ).group_by(PrescriptionMedication.medication_name).order_by(
+        func.count(PrescriptionMedication.id).desc()
+    ).limit(10).all()
 
     # 2. Check stock levels of related products in our Supplier system
     recommendations = []
     for med_name, count in demand:
         # Find products with similar names
         products = SupplierProduct.query.filter(SupplierProduct.name.ilike(f"%{med_name}%")).all()
-        
+
         status = 'In Stock'
         stock_qty = 0
         suppliers_list = []
-        
+
         if products:
             stock_qty = sum(p.stock_quantity for p in products)
             suppliers_list = list(set([p.supplier.name for p in products]))
-            if stock_qty < 20: # Arbitrary low stock threshold
+            if stock_qty < 20:  # Arbitrary low stock threshold
                 status = 'Critical'
             elif stock_qty < 50:
                 status = 'Low Stock'

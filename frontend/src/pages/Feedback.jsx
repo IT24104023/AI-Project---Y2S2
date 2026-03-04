@@ -46,7 +46,7 @@ export default function Feedback() {
             ]);
             setFeedbacks(fbRes.data);
             setSummary(sumRes.data);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load feedback');
         } finally {
             setLoading(false);

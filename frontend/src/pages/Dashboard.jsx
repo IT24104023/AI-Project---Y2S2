@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { appointmentsAPI, diagnosticsAPI, prescriptionsAPI } from '../services/api';
+import { appointmentsAPI, diagnosticsAPI } from '../services/api';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
 const SEVERITY_COLORS = {
@@ -36,11 +36,7 @@ export default function Dashboard() {
         color: SEVERITY_COLORS[name],
     })) : [];
 
-    const conditionsData = stats ? [
-        { name: 'Caries', count: stats.conditions_detected.caries },
-        { name: 'Wounds', count: stats.conditions_detected.wounds },
-        { name: 'Calculus', count: stats.conditions_detected.calculus },
-    ] : [];
+
 
     if (loading) {
         return (

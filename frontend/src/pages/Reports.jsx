@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-    diagnosticsAPI, appointmentsAPI, prescriptionsAPI,
-    feedbackAPI, medicationsAPI
+    diagnosticsAPI, appointmentsAPI, prescriptionsAPI
 } from '../services/api';
 import toast from 'react-hot-toast';
 

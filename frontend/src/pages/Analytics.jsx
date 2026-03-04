@@ -48,12 +48,7 @@ export default function Analytics() {
     });
     const timelineData = Object.entries(timelineMap).slice(-14).map(([date, count]) => ({ date, count }));
 
-    const radarData = [
-        { subject: 'Caries', A: stats?.conditions_detected?.caries || 0 },
-        { subject: 'Wounds', A: stats?.conditions_detected?.wounds || 0 },
-        { subject: 'Calculus', A: stats?.conditions_detected?.calculus || 0 },
-        { subject: 'Total', A: stats?.total_analyses || 0 },
-    ];
+
 
     return (
         <div className="space-y-8 animate-fade-in max-w-7xl mx-auto">

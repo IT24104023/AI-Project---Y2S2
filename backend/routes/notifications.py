@@ -81,4 +81,3 @@ def broadcast():
     db.session.bulk_save_objects(notifs)
     db.session.commit()
     return jsonify({'message': f'Broadcast sent to {len(notifs)} users', 'count': len(notifs)})
-

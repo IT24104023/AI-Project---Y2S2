@@ -243,7 +243,7 @@ function OverviewTab({ stats, users }) {
     );
 }
 
-function UsersTab({ users, loading, onRefresh }) {
+function UsersTab({ users, onRefresh }) {
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState('');
     const [selectedUser, setSelectedUser] = useState(null);
@@ -389,11 +389,6 @@ function UsersTab({ users, loading, onRefresh }) {
 }
 
 function AIModelTab({ stats }) {
-    const accuracy = 0.82; // from training
-    const modelData = [
-        { name: 'Accuracy', value: 82, fill: '#3b82f6' },
-        { name: 'AUC Score', value: 91, fill: '#10b981' },
-    ];
     const classData = [
         { class: 'Calculus', precision: 88, recall: 84 },
         { class: 'Caries', precision: 91, recall: 87 },
@@ -484,7 +479,6 @@ function AIModelTab({ stats }) {
 }
 
 function SystemTab({ stats }) {
-    const [auditLogs, setAuditLogs] = useState([]);
     const [broadcastMsg, setBroadcastMsg] = useState('');
     const [sending, setSending] = useState(false);
 
@@ -639,7 +633,7 @@ export default function AdminDashboard() {
             ]);
             setStats(statsRes.data);
             setUsers(usersRes.data || []);
-        } catch (err) {
+        } catch {
             toast.error('Failed to load admin data');
         } finally {
             setLoading(false);
@@ -715,7 +709,7 @@ export default function AdminDashboard() {
             ) : (
                 <>
                     {activeTab === 'overview' && <OverviewTab stats={stats} users={users} />}
-                    {activeTab === 'users' && <UsersTab users={users} loading={loading} onRefresh={() => setRefreshKey(k => k + 1)} />}
+                    {activeTab === 'users' && <UsersTab users={users} onRefresh={() => setRefreshKey(k => k + 1)} />}
                     {activeTab === 'ai' && <AIModelTab stats={stats} />}
                     {activeTab === 'system' && <SystemTab stats={stats} />}
                 </>

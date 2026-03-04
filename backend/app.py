@@ -7,10 +7,27 @@ from extensions import db, jwt, migrate
 load_dotenv()
 
 
+import logging
+from logging.handlers import RotatingFileHandler
+
 def create_app():
+    # Configure logging
+    if not os.path.exists('logs'):
+        os.mkdir('logs')
+    file_handler = RotatingFileHandler('logs/dentai.log', maxBytes=10240, backupCount=10)
+    file_handler.setFormatter(logging.Formatter(
+        '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+    ))
+    file_handler.setLevel(logging.INFO)
+    
+    # Local storage (no Firebase)
+
     # Point static folder to the frontend build directory
     frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'frontend', 'dist'))
     app = Flask(__name__, static_folder=frontend_dist)
+    app.logger.addHandler(file_handler)
+    app.logger.setLevel(logging.INFO)
+    app.logger.info('DentAI startup')
 
     # Configuration
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-prod')
@@ -29,6 +46,16 @@ def create_app():
     jwt.init_app(app)
     migrate.init_app(app, db)
     CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+    # ─── Security Headers ────────────────────────────────────────────────────
+    @app.after_request
+    def add_security_headers(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+        response.headers['X-XSS-Protection'] = '1; mode=block'
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:;"
+        return response
 
     # ─── Serve uploaded files as static ──────────────────────────────────────
     @app.route('/uploads/<path:filename>')
@@ -62,6 +89,10 @@ def create_app():
     app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
     app.register_blueprint(profiles_bp, url_prefix='/api/profiles')
 
+    # Register error handlers
+    from errors import register_error_handlers
+    register_error_handlers(app)
+
     # Health check
     @app.route('/api/health')
     def health():
@@ -73,7 +104,7 @@ def create_app():
     def serve_frontend(path):
         if not os.path.exists(app.static_folder):
             return {'message': 'Backend API is running. Frontend is served separately.'}
-            
+
         if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
             return send_from_directory(app.static_folder, path)
         else:

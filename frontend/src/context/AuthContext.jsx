@@ -1,25 +1,28 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
 
-const AuthContext = createContext(null);
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const token = localStorage.getItem('access_token');
-        if (token) {
-            authAPI.me()
-                .then(res => setUser(res.data))
-                .catch(() => {
+        const init = async () => {
+            const token = localStorage.getItem('access_token');
+            if (token) {
+                try {
+                    const res = await authAPI.me();
+                    setUser(res.data);
+                } catch {
                     localStorage.removeItem('access_token');
                     localStorage.removeItem('refresh_token');
-                })
-                .finally(() => setLoading(false));
-        } else {
+                }
+            }
             setLoading(false);
-        }
+        };
+        init();
     }, []);
 
     const login = async (email, password) => {
@@ -53,6 +56,7 @@ export function AuthProvider({ children }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     const ctx = useContext(AuthContext);
     if (!ctx) throw new Error('useAuth must be used within AuthProvider');

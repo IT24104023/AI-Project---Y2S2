@@ -66,7 +66,7 @@ export default function Layout({ children }) {
             try {
                 const res = await notificationsAPI.getAll(true);
                 setUnreadCount(res.data.unread_count);
-            } catch (err) {
+            } catch {
                 console.error('Failed to fetch notifications');
             }
         };
@@ -206,7 +206,7 @@ export default function Layout({ children }) {
                 </header>
 
                 {/* Page content */}
-                <main className="flex-1 overflow-y-auto p-6">
+                <main className="flex-1 overflow-y-auto p-6 animate-in fade-in duration-500">
                     {children}
                 </main>
             </div>
