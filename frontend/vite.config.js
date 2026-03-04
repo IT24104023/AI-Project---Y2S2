@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/AI-Project---Y2S2/',
   plugins: [react()],
   build: {
     rollupOptions: {

@@ -12,7 +12,7 @@
 
 ## 🌟 Key Features
 
-- **🤖 AI Diagnostic Engine**: Simultaneous detection of Caries, Malocclusion, Oral Wounds, and Calculus.
+- **🤖 AI Diagnostic Engine**: Simultaneous detection of Caries, Malocclusion, Oral Wounds, and Calculus.Cn
 - **👥 Multi-Role Support**: Tailored experiences for Patients, Doctors, Admins, and Pharmacists.
 - **📅 Appointment Management**: Seamless booking and scheduling system.
 - **💊 E-Prescriptions**: Digital prescription generation and medication ordering.
@@ -125,6 +125,25 @@ The **MC-DDE** processes images through a sophisticated 4-stage pipeline:
 2. **Classification**: MobileNetV2-based multi-label classification.
 3. **Aggregation**: Mapping probability vectors to clinical diagnostic categories.
 4. **Recommendation**: Generating automated treatment plans and urgency levels.
+
+---
+
+## 🌐 Deployment (Cloud Hosting)
+
+DentAI is designed for a hybrid deployment model:
+
+### 1. Backend & Database (Render)
+The Flask API and database are configured for **Render** using the provided `render.yaml`.
+- **Dynamic Host**: Required for Python ML processing and SQL persistence.
+- **Link**: [Apply via Render Blueprint](https://render.com/)
+
+### 2. Frontend (Vercel or GitHub Pages)
+The React SPA can be hosted on static platforms.
+- **GitHub Pages**: Best for documentation and simple static hosting. *Note: GH Pages alone cannot run the backend.*
+- **Vercel**: Recommended for React/Vite apps due to excellent routing support.
+
+> [!TIP]
+> Always ensure your frontend `VITE_API_URL` environment variable points to your deployed Render URL.
 
 ---
 

@@ -1,4 +1,23 @@
-# Persistent Cloud Deployment Guide (100% Free)
+# Persistent## ☁️ Cloud Deployment (Production)
+
+### Hybrid Strategy (Recommended)
+Since GitHub Pages/Vercel are **static only**, they cannot run the Flask backend. Use this hybrid approach:
+
+| Component | Recommended Host | Reason |
+| :--- | :--- | :--- |
+| **Backend API** | [Render](https://render.com/) | Supports Python/Flask & Background workers. |
+| **Database** | [Neon](https://neon.tech/) | Cloud PostgreSQL (or Render MySQL). |
+| **Frontend** | [Vercel](https://vercel.com/) / GH Pages | Built for static SPA hosting. |
+
+### Steps to Deploy:
+1. **Deploy Backend**: Link your repo to Render. It will automatically detect `render.yaml`.
+2. **Deploy DB**: Use Neon for a free-tier PostgreSQL instance and update your `DATABASE_URL`.
+3. **Deploy Frontend**:
+   - For **Vercel**: Simply import the repo; it uses `vercel.json` automatically.
+   - For **GitHub Pages**:
+     - Use the `gh-pages` package: `npm install gh-pages --save-dev`.
+     - Update `package.json` with a `"homepage"` field.
+     - Ensure `vite.config.js` has `base: '/repo-name/'`.
 
 This guide will help you deploy your full-stack Dental Diagnostics application using **Firebase** (Google) for hosting and storage, and **Neon DB** for a professional SQL database.
 
